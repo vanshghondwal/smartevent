@@ -1,0 +1,243 @@
+---
+import { BUSINESS } from '../data/business';
+import '../styles/main.css';
+
+interface Props {
+  title: string;
+  description: string;
+  isHomepage?: boolean;
+  preloadHero?: boolean;
+}
+
+const {
+  title,
+  description,
+  isHomepage = false,
+  preloadHero = false
+} = Astro.props;
+
+const navPrefix = isHomepage ? '' : '/';
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const ogImageUrl = Astro.site ? new URL('/images/hero-desktop.jpg', Astro.site).toString() : '/images/hero-desktop.jpg';
+
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: BUSINESS.fullName,
+  description: BUSINESS.homepageDescription,
+  telephone: '+91-70111-37842',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '99 Patel Nagar, Shadipur Metro Station',
+    addressLocality: 'Delhi',
+    postalCode: '110008',
+    addressCountry: 'IN'
+  },
+  sameAs: [BUSINESS.googleLocationUrl, BUSINESS.facebookUrl]
+};
+---
+
+<!DOCTYPE html>
+<html lang="en-IN" id="top">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImageUrl} />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  {preloadHero && (
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero-desktop.avif"
+      type="image/avif"
+      media="(min-width: 768px)"
+      fetchpriority="high"
+    />
+  )}
+
+  <!-- Fonts: Instrument Serif (regular & italic) + DM Sans (regular & medium) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <header class="masthead" id="site-masthead">
+    <div class="container masthead__inner">
+      <a href="/" class="wordmark">
+        <img src="/favicon-192x192.png" alt="" width="34" height="34" class="wordmark__mark" aria-hidden="true" />
+        <span class="wordmark__text">
+          <span class="wordmark__line1">{BUSINESS.mastheadTitle}</span>
+          <span class="wordmark__line2">{BUSINESS.mastheadSubtitle}</span>
+        </span>
+      </a>
+
+      <nav class="masthead__nav" aria-label="Primary navigation">
+        <ul class="masthead__links">
+          <li><a href={`${navPrefix}#events`}>Services</a></li>
+          <li><a href={`${navPrefix}#manpower`}>Manpower</a></li>
+          <li><a href={`${navPrefix}#reviews`}>Reviews</a></li>
+          <li><a href={`${navPrefix}#faq`}>FAQ</a></li>
+          <li><a href={`${navPrefix}#location`}>Location</a></li>
+        </ul>
+
+        <div class="masthead__actions">
+          <a href={`${navPrefix}#enquiry`} class="masthead__enquire">Enquire</a>
+        </div>
+
+        <div class="masthead__mobile-actions">
+          <a href={BUSINESS.phoneTel} class="masthead__mobile-call">Call</a>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="masthead__menu-btn"
+            aria-expanded="false"
+            aria-controls="mobile-menu-panel"
+          >
+            Menu
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Ivory Menu Panel -->
+    <div id="mobile-menu-panel" class="mobile-menu" hidden>
+      <nav aria-label="Mobile section navigation" class="container mobile-menu__inner">
+        <ul class="mobile-menu__list">
+          <li><a href={`${navPrefix}#events`} class="mobile-menu__link">Services</a></li>
+          <li><a href={`${navPrefix}#manpower`} class="mobile-menu__link">Manpower</a></li>
+          <li><a href={`${navPrefix}#reviews`} class="mobile-menu__link">Reviews</a></li>
+          <li><a href={`${navPrefix}#planning`} class="mobile-menu__link">Planning Guide</a></li>
+          <li><a href={`${navPrefix}#enquiry`} class="mobile-menu__link">Enquire</a></li>
+          <li><a href={`${navPrefix}#faq`} class="mobile-menu__link">FAQ</a></li>
+          <li><a href={`${navPrefix}#location`} class="mobile-menu__link">Location</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <slot />
+  </main>
+
+  <footer class="closing-footer dark-surface" aria-labelledby="footer-contact-heading">
+    <div class="container">
+      <h2 id="footer-contact-heading" class="closing-footer__heading">
+        Tell us what you’re <em>planning.</em>
+      </h2>
+
+      <a href={BUSINESS.phoneTel} class="closing-footer__phone">{BUSINESS.phoneDisplay}</a>
+
+      <div class="closing-footer__meta">
+        <div class="closing-footer__info">
+          <p class="closing-footer__name">{BUSINESS.fullName}</p>
+          <p class="closing-footer__addr">{BUSINESS.address}</p>
+        </div>
+
+        <div class="closing-footer__links">
+          <a href={BUSINESS.facebookUrl} target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href="#top">Back to top &uarr;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <a href={BUSINESS.phoneTel} id="floating-call-pill" class="floating-call" aria-label={`Call ${BUSINESS.phoneDisplay}`}>
+    <span class="floating-call__dot" aria-hidden="true"></span>
+    <span>Call {BUSINESS.phoneDisplay}</span>
+  </a>
+
+  <script>
+    const menuBtn = document.getElementById('mobile-menu-btn') as HTMLButtonElement | null;
+    const menuPanel = document.getElementById('mobile-menu-panel');
+    const masthead = document.getElementById('site-masthead');
+    const progressBar = document.getElementById('scroll-progress');
+    const floatingCall = document.getElementById('floating-call-pill');
+
+    if (menuBtn && menuPanel) {
+      const setOpen = (open: boolean) => {
+        menuPanel.hidden = !open;
+        menuBtn.setAttribute('aria-expanded', String(open));
+        menuBtn.textContent = open ? 'Close' : 'Menu';
+      };
+
+      menuBtn.addEventListener('click', () => {
+        setOpen(menuPanel.hidden);
+      });
+
+      menuPanel.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !menuPanel.hidden) {
+          setOpen(false);
+          menuBtn.focus();
+        }
+      });
+    }
+
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (masthead) {
+        masthead.classList.toggle('is-scrolled', y > 24);
+      }
+      if (floatingCall) {
+        floatingCall.classList.toggle('is-visible', y > 520);
+      }
+      if (progressBar) {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(y / max, 1) : 0;
+        progressBar.style.transform = `scaleX(${pct})`;
+      }
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    // Active section link tracking in masthead
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.masthead__links a'));
+    const trackedIds = ['events', 'manpower', 'reviews', 'faq', 'location'];
+    const sections = trackedIds.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+
+    if (sections.length && 'IntersectionObserver' in window) {
+      const navObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              const href = link.getAttribute('href') || '';
+              link.classList.toggle('is-active', href.endsWith(`#${id}`));
+            });
+          });
+        },
+        { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+      );
+      sections.forEach((sec) => navObs.observe(sec));
+    }
+  </script>
+</body>
+</html>

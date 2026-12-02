@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BUSINESS } from '../../data/business';
+import { EVENT_SERVICES, type EventService } from '../../data/services';
+
+export function getStaticPaths() {
+  return EVENT_SERVICES.map((service) => ({
+    params: { slug: service.slug },
+    props: { service }
+  }));
+}
+
+interface Props {
+  service: EventService;
+}
+
+const { service } = Astro.props;
+---
+
+<BaseLayout title={service.pageTitle} description={service.metaDescription} isHomepage={false}>
+  <article class="service-detail">
+    <div class="container">
+      <a href="/#events" class="service-detail__back">&#8592; All events</a>
+
+      <h1 class="service-detail__h1">{service.name}</h1>
+      <p class="service-detail__intro">{service.intro}</p>
+
+      <section aria-labelledby="ready-heading">
+        <h2 id="ready-heading" class="service-detail__ready-heading">What to have ready</h2>
+        <ul class="service-detail__list">
+          {service.readyPrompts.map((prompt) => (
+            <li>{prompt}</li>
+          ))}
+        </ul>
+      </section>
+
+      <div class="service-detail__actions">
+        <a href={`/?event=${service.slug}#enquiry`} class="btn-plum">Discuss this event</a>
+        <a href={BUSINESS.phoneTel} class="link-quiet-dark">Call {BUSINESS.phoneDisplay}</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>

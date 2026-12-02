@@ -1,0 +1,734 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BUSINESS } from '../data/business';
+import { EVENT_SERVICES } from '../data/services';
+import { CLIENT_REVIEWS } from '../data/reviews';
+
+const hasWhatsappRecipient = Boolean(BUSINESS.whatsappRecipient.replace(/\D/g, ''));
+const submitButtonLabel = hasWhatsappRecipient ? 'Continue to WhatsApp' : 'Share brief on WhatsApp';
+const helperMessage = hasWhatsappRecipient
+  ? 'Your message opens in WhatsApp. Review it, then tap Send.'
+  : `Choose a chat in WhatsApp, or call ${BUSINESS.phoneDisplay} to speak to the team.`;
+
+const defaultMapEmbed =
+  BUSINESS.googleEmbedUrl ||
+  `https://maps.google.com/maps?q=${encodeURIComponent(`${BUSINESS.fullName}, ${BUSINESS.address}`)}&output=embed`;
+---
+
+<BaseLayout
+  title={BUSINESS.homepageTitle}
+  description={BUSINESS.homepageDescription}
+  isHomepage={true}
+  preloadHero={true}
+>
+  <!-- 1. Photographic Hero Cover -->
+  <section class="hero dark-surface" aria-labelledby="hero-heading">
+    <div class="hero__media">
+      <picture>
+        <source media="(max-width: 767px)" srcset="/images/hero-mobile.avif" type="image/avif" />
+        <source media="(max-width: 767px)" srcset="/images/hero-mobile.webp" type="image/webp" />
+        <source media="(max-width: 767px)" srcset="/images/hero-mobile.jpg" type="image/jpeg" />
+        <source srcset="/images/hero-desktop.avif" type="image/avif" />
+        <source srcset="/images/hero-desktop.webp" type="image/webp" />
+        <img
+          src="/images/hero-desktop.jpg"
+          alt="Outdoor Indian event seating and floral canopy arranged before guests arrive"
+          width="1600"
+          height="900"
+          sizes="100vw"
+          fetchpriority="high"
+          decoding="sync"
+          class="hero__img"
+        />
+      </picture>
+    </div>
+
+    <div class="hero__content">
+      <p class="hero__location">Event planning &amp; manpower &middot; Delhi</p>
+      <h1 id="hero-heading" class="hero__h1">
+        Before the first
+        <span class="hero__h1-italic">guest arrives.</span>
+      </h1>
+      <p class="hero__copy">
+        Event planning and on-site manpower for celebrations, company gatherings and community events in Delhi.
+      </p>
+      <div class="hero__actions">
+        <a href="#enquiry" class="btn-ivory">Discuss your event</a>
+        <a href="#events" class="link-quiet-light">Explore events</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Editorial Event Services List -->
+  <section id="events" class="services" aria-labelledby="events-heading">
+    <div class="container services__grid">
+      <div>
+        <span class="section-label">Event services</span>
+        <h2 id="events-heading" class="section-heading">What’s the occasion?</h2>
+        <p class="services__sub">
+          Start with the kind of gathering you have in mind. The date, venue and guest list can follow.
+        </p>
+      </div>
+
+      <ul class="services__list">
+        {EVENT_SERVICES.map((service, idx) => (
+          <li class="services__item" data-reveal style={`--reveal-delay: ${idx * 55}ms`}>
+            <a href={`/events/${service.slug}/`} class="services__row">
+              <span class="services__name">{service.name}</span>
+              <span class="services__desc">{service.homeDescription}</span>
+              <span class="services__arrow" aria-hidden="true">&#8594;</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Dedicated Manpower Feature -->
+  <section id="manpower" class="manpower" aria-labelledby="manpower-heading">
+    <div class="container manpower__grid">
+      <div class="manpower__media" id="manpower-media">
+        <picture>
+          <source media="(max-width: 1023px)" srcset="/images/manpower-mobile.avif" type="image/avif" />
+          <source media="(max-width: 1023px)" srcset="/images/manpower-mobile.webp" type="image/webp" />
+          <source media="(max-width: 1023px)" srcset="/images/manpower-mobile.jpg" type="image/jpeg" />
+          <source srcset="/images/manpower-desktop.avif" type="image/avif" />
+          <source srcset="/images/manpower-desktop.webp" type="image/webp" />
+          <img
+            src="/images/manpower-desktop.jpg"
+            alt="Hospitality staff member carrying glassware through a prepared event room"
+            width="800"
+            height="1000"
+            sizes="(max-width: 1023px) 100vw, 44vw"
+            loading="lazy"
+            decoding="async"
+            class="manpower__img"
+          />
+        </picture>
+      </div>
+
+      <div class="manpower__body">
+        <span class="section-label">Event manpower</span>
+        <h2 id="manpower-heading" class="section-heading">Already have the event planned?</h2>
+        <p class="manpower__text">
+          If you need people on site, tell us about the work, location and hours you need covered. An approximate headcount is useful if you have one.
+        </p>
+        <div class="manpower__actions">
+          <a href="#enquiry" id="manpower-enquire-btn" class="btn-plum">Enquire about manpower</a>
+          <a href={BUSINESS.phoneTel} class="link-quiet-dark">Call {BUSINESS.phoneDisplay}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Planning Guide -->
+  <section id="planning" class="planning" aria-labelledby="planning-heading">
+    <div class="container">
+      <span class="section-label">Planning guide</span>
+      <h2 id="planning-heading" class="section-heading">What to bring to the first conversation.</h2>
+
+      <ul class="planning__cols">
+        <li class="planning__item" data-reveal style="--reveal-delay: 0ms">
+          <h3 class="planning__title">A date or a window.</h3>
+          <p class="planning__desc">
+            An exact date is useful, but a month or a shortlist of dates is enough to start the conversation.
+          </p>
+        </li>
+        <li class="planning__item" data-reveal style="--reveal-delay: 70ms">
+          <h3 class="planning__title">A place and a guest estimate.</h3>
+          <p class="planning__desc">
+            Share the venue or locality, along with roughly how many people will attend.
+          </p>
+        </li>
+        <li class="planning__item" data-reveal style="--reveal-delay: 140ms">
+          <h3 class="planning__title">The help you need.</h3>
+          <p class="planning__desc">
+            Mention which parts you want to discuss. For manpower, include the tasks and expected hours.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4b. Client Reviews (Infinite Horizontal Side-Scroll) -->
+  <section id="reviews" class="reviews" aria-labelledby="reviews-heading">
+    <div class="container reviews__header">
+      <span class="section-label">Client reviews</span>
+      <h2 id="reviews-heading" class="section-heading">Words from Delhi hosts &amp; organisers.</h2>
+    </div>
+
+    <div class="reviews__marquee" role="region" aria-label="Client reviews carousel">
+      <div class="reviews__track">
+        <div class="reviews__group">
+          {CLIENT_REVIEWS.map((review) => (
+            <article class="review-card">
+              <div class="review-card__top">
+                <div class="review-card__stars" aria-label={`Rated ${review.rating} out of 5`}>
+                  {Array.from({ length: 5 }).map(() => (
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M10 1.5l2.57 5.21 5.75.84-4.16 4.05.98 5.73L10 14.62l-5.14 2.71.98-5.73-4.16-4.05 5.75-.84L10 1.5z" />
+                    </svg>
+                  ))}
+                  <span class="review-card__score">{review.rating.toFixed(1)}</span>
+                </div>
+                <p class="review-card__quote">“{review.quote}”</p>
+              </div>
+              <div class="review-card__meta">
+                <div class={`review-card__avatar review-card__avatar--${review.avatarTone}`} aria-hidden="true">
+                  {review.initials}
+                </div>
+                <div>
+                  <p class="review-card__name">{review.name}</p>
+                  <p class="review-card__sub">{review.eventType} &middot; {review.locality}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="reviews__group reviews__group--clone" aria-hidden="true">
+          {CLIENT_REVIEWS.map((review) => (
+            <article class="review-card">
+              <div class="review-card__top">
+                <div class="review-card__stars">
+                  {Array.from({ length: 5 }).map(() => (
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M10 1.5l2.57 5.21 5.75.84-4.16 4.05.98 5.73L10 14.62l-5.14 2.71.98-5.73-4.16-4.05 5.75-.84L10 1.5z" />
+                    </svg>
+                  ))}
+                  <span class="review-card__score">{review.rating.toFixed(1)}</span>
+                </div>
+                <p class="review-card__quote">“{review.quote}”</p>
+              </div>
+              <div class="review-card__meta">
+                <div class={`review-card__avatar review-card__avatar--${review.avatarTone}`}>
+                  {review.initials}
+                </div>
+                <div>
+                  <p class="review-card__name">{review.name}</p>
+                  <p class="review-card__sub">{review.eventType} &middot; {review.locality}</p>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WhatsApp Enquiry Form -->
+  <section id="enquiry" class="enquiry" aria-labelledby="enquiry-heading">
+    <div class="container enquiry__grid">
+      <div>
+        <span class="section-label">Enquiry</span>
+        <h2 id="enquiry-heading" class="section-heading">Tell us about your event.</h2>
+        <p class="enquiry__intro">
+          Add the details you know. We’ll turn them into a message you can review in WhatsApp.
+        </p>
+
+        <noscript>
+          <div class="enquiry__noscript">
+            <p>
+              JavaScript is disabled in your browser. Call the team directly on{' '}
+              <a href={BUSINESS.phoneTel}>{BUSINESS.phoneDisplay}</a> to discuss your event or manpower requirement.
+            </p>
+          </div>
+        </noscript>
+      </div>
+
+      <form
+        id="whatsapp-enquiry-form"
+        class="enquiry__form"
+        novalidate
+        data-wa-recipient={BUSINESS.whatsappRecipient}
+      >
+        <div class="form-field">
+          <label for="enq-name" class="form-label">
+            Your name <span class="form-req" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="enq-name"
+            name="name"
+            type="text"
+            autocomplete="name"
+            required
+            class="form-input"
+            placeholder="e.g. Ananya"
+            aria-describedby="err-name"
+          />
+          <p id="err-name" class="form-error" role="alert"></p>
+        </div>
+
+        <fieldset class="form-fieldset">
+          <legend class="form-label">
+            What do you need? <span class="form-req" aria-hidden="true">*</span>
+          </legend>
+          <div class="radio-group" role="radiogroup">
+            <label class="radio-pill">
+              <input type="radio" name="needType" value="event" checked />
+              <span>Event planning</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="needType" value="manpower" />
+              <span>Manpower</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="needType" value="both" />
+              <span>Both</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form-field" data-group="event">
+          <label for="enq-event-type" class="form-label">Event type</label>
+          <select id="enq-event-type" name="eventType" class="form-input">
+            <option value="">Select an event type</option>
+            {EVENT_SERVICES.map((service) => (
+              <option value={service.briefLabel}>{service.briefLabel}</option>
+            ))}
+            <option value="Still deciding">Still deciding</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="enq-date" class="form-label">Event date</label>
+            <input id="enq-date" name="eventDate" type="date" class="form-input" />
+          </div>
+
+          <div class="form-field">
+            <label for="enq-location" class="form-label">Venue or locality</label>
+            <input
+              id="enq-location"
+              name="location"
+              type="text"
+              class="form-input"
+              placeholder="Patel Nagar, Delhi"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field" data-group="event">
+            <label for="enq-guests" class="form-label">Approximate guests</label>
+            <input
+              id="enq-guests"
+              name="guests"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              class="form-input"
+              placeholder="e.g. 80"
+              aria-describedby="err-guests"
+            />
+            <p id="err-guests" class="form-error" role="alert"></p>
+          </div>
+
+          <div class="form-field" data-group="manpower" hidden>
+            <label for="enq-people" class="form-label">People required</label>
+            <input
+              id="enq-people"
+              name="peopleRequired"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              step="1"
+              class="form-input"
+              placeholder="e.g. 4"
+              aria-describedby="err-people"
+            />
+            <p id="err-people" class="form-error" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="form-field" data-group="manpower" hidden>
+          <label for="enq-work" class="form-label">Work and timings</label>
+          <input
+            id="enq-work"
+            name="workTimings"
+            type="text"
+            class="form-input"
+            placeholder="On-site setup, 2 pm to 8 pm"
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="enq-notes" class="form-label">Anything else?</label>
+          <textarea
+            id="enq-notes"
+            name="notes"
+            rows="3"
+            maxlength="600"
+            class="form-input"
+            placeholder="Any additional dates, functions or details worth noting"
+            aria-describedby="enq-notes-count err-notes"
+          ></textarea>
+          <div class="form-meta">
+            <p id="err-notes" class="form-error" role="alert"></p>
+            <span id="enq-notes-count" class="char-count" aria-live="polite">0 / 600</span>
+          </div>
+        </div>
+
+        <div class="enquiry__actions">
+          <button type="submit" class="btn-plum">
+            <svg class="wa-btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.42-.14-.97-.32-1.67-.62-2.93-1.27-4.85-4.24-5-4.44-.14-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.14 1.02-2.44.27-.3.59-.37.79-.37.2 0 .39.01.56.01.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.08.13.08.73-.16 1.41z" />
+            </svg>
+            <span>{submitButtonLabel}</span>
+          </button>
+
+          <button type="button" id="copy-enquiry-btn" class="link-quiet-dark">Copy enquiry</button>
+        </div>
+
+        <p class="enquiry__helper">{helperMessage}</p>
+
+        <details class="live-preview">
+          <summary class="live-preview__summary">Preview WhatsApp message</summary>
+          <div id="live-preview-box" class="live-preview__box" aria-live="polite"></div>
+        </details>
+
+        <p id="copy-enquiry-status" class="copy-status" role="status" aria-live="polite"></p>
+
+        <div id="copy-enquiry-fallback" class="copy-fallback" hidden>
+          <label for="copy-enquiry-text" class="form-label">Select and copy your enquiry text:</label>
+          <textarea id="copy-enquiry-text" class="form-input" rows="6" readonly></textarea>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 6. FAQ -->
+  <section id="faq" class="faq" aria-labelledby="faq-heading">
+    <div class="container faq__grid">
+      <div>
+        <span class="section-label">FAQ</span>
+        <h2 id="faq-heading" class="section-heading">A few things you might ask.</h2>
+      </div>
+
+      <div class="faq__list">
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Can I enquire only about manpower?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>Yes. Choose Manpower in the enquiry form and describe the work, location and hours you have in mind.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Which events can I discuss with the team?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>Weddings, corporate and business events, promotional events, birthday parties and Residents’ Welfare Association activities.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>What if my venue or date is undecided?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>Leave those fields blank. You can include a preferred month or locality in your note.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Can I discuss more than one wedding function?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>Yes. List the functions in your note and mention any dates or venues you already know.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Does the WhatsApp form confirm a booking?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>The form prepares an enquiry. Send it in WhatsApp and discuss availability, scope and pricing directly with the team.</p>
+          </div>
+        </details>
+
+        <details class="faq__item">
+          <summary class="faq__summary">
+            <span>Where is the business located?</span>
+            <span class="faq__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq__answer">
+            <p>
+              {BUSINESS.address}. <a href="#location">See location</a>.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Location & Click-to-Load Google Map -->
+  <section id="location" class="location" aria-labelledby="location-heading">
+    <div class="container location__grid">
+      <div>
+        <span class="section-label">Location</span>
+        <h2 id="location-heading" class="section-heading">Find us in Patel Nagar.</h2>
+        <p class="location__address">{BUSINESS.address}</p>
+
+        <div class="location__actions">
+          <a href={BUSINESS.phoneTel} class="btn-plum">Call {BUSINESS.phoneDisplay}</a>
+          <a
+            href={BUSINESS.googleLocationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="link-quiet-dark"
+          >
+            Open business location in Google Maps &#8599;
+          </a>
+        </div>
+      </div>
+
+      <div class="map-panel" id="map-panel">
+        <iframe
+          src={defaultMapEmbed}
+          title="Google Map showing Smart Event Management & Manpower Service in Patel Nagar, Delhi"
+          class="map-panel__iframe"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { EVENT_SERVICES, isServiceSlug } from '../data/services';
+  import {
+    buildWhatsAppUrl,
+    formatWhatsAppEnquiry,
+    validateEnquiry,
+    type EnquiryFields,
+    type NeedType
+  } from '../lib/whatsappBrief';
+
+  // 1. Subtle one-time reveal for manpower photograph & staggered editorial elements
+  const manpowerMedia = document.getElementById('manpower-media');
+  const revealTargets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    if (manpowerMedia) {
+      manpowerMedia.classList.add('reveal-target');
+    }
+    revealTargets.forEach((el) => el.classList.add('is-ready'));
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    if (manpowerMedia) obs.observe(manpowerMedia);
+    revealTargets.forEach((el) => obs.observe(el));
+  }
+
+  // 2. WhatsApp Enquiry Form
+  const form = document.getElementById('whatsapp-enquiry-form') as HTMLFormElement | null;
+  if (form) {
+    const recipient = form.dataset.waRecipient || '';
+    const nameInput = document.getElementById('enq-name') as HTMLInputElement;
+    const eventTypeSelect = document.getElementById('enq-event-type') as HTMLSelectElement;
+    const dateInput = document.getElementById('enq-date') as HTMLInputElement;
+    const locationInput = document.getElementById('enq-location') as HTMLInputElement;
+    const guestsInput = document.getElementById('enq-guests') as HTMLInputElement;
+    const peopleInput = document.getElementById('enq-people') as HTMLInputElement;
+    const workInput = document.getElementById('enq-work') as HTMLInputElement;
+    const notesInput = document.getElementById('enq-notes') as HTMLTextAreaElement;
+    const notesCount = document.getElementById('enq-notes-count');
+
+    const errName = document.getElementById('err-name');
+    const errGuests = document.getElementById('err-guests');
+    const errPeople = document.getElementById('err-people');
+    const errNotes = document.getElementById('err-notes');
+
+    const copyBtn = document.getElementById('copy-enquiry-btn');
+    const copyStatus = document.getElementById('copy-enquiry-status');
+    const copyFallback = document.getElementById('copy-enquiry-fallback');
+    const copyFallbackText = document.getElementById('copy-enquiry-text') as HTMLTextAreaElement | null;
+    const manpowerEnquireBtn = document.getElementById('manpower-enquire-btn');
+    const livePreviewBox = document.getElementById('live-preview-box');
+
+    const updateLivePreview = () => {
+      if (!livePreviewBox) return;
+      const fields = collectFields();
+      const previewFields = { ...fields, name: fields.name.trim() || '[Your name]' };
+      livePreviewBox.textContent = formatWhatsAppEnquiry(previewFields);
+    };
+
+    const getNeedType = (): NeedType => {
+      const checked = form.querySelector<HTMLInputElement>('input[name="needType"]:checked');
+      return (checked?.value as NeedType) || 'event';
+    };
+
+    const setNeedType = (val: NeedType) => {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="needType"][value="${val}"]`);
+      if (radio) radio.checked = true;
+      syncConditionalFields(val);
+    };
+
+    const syncConditionalFields = (needType: NeedType) => {
+      const showEvent = needType === 'event' || needType === 'both';
+      const showManpower = needType === 'manpower' || needType === 'both';
+
+      form.querySelectorAll<HTMLElement>('[data-group="event"]').forEach((el) => {
+        el.hidden = !showEvent;
+      });
+      form.querySelectorAll<HTMLElement>('[data-group="manpower"]').forEach((el) => {
+        el.hidden = !showManpower;
+      });
+    };
+
+    const collectFields = (): EnquiryFields => ({
+      name: nameInput.value,
+      needType: getNeedType(),
+      eventType: eventTypeSelect.value,
+      eventDate: dateInput.value,
+      location: locationInput.value,
+      guests: guestsInput.value,
+      peopleRequired: peopleInput.value,
+      workTimings: workInput.value,
+      notes: notesInput.value
+    });
+
+    const clearErrors = () => {
+      nameInput.removeAttribute('aria-invalid');
+      guestsInput.removeAttribute('aria-invalid');
+      peopleInput.removeAttribute('aria-invalid');
+      notesInput.removeAttribute('aria-invalid');
+      if (errName) errName.textContent = '';
+      if (errGuests) errGuests.textContent = '';
+      if (errPeople) errPeople.textContent = '';
+      if (errNotes) errNotes.textContent = '';
+    };
+
+    const validateAndFocus = (): EnquiryFields | null => {
+      clearErrors();
+      const fields = collectFields();
+      const errors = validateEnquiry(fields);
+      let firstInvalid: HTMLElement | null = null;
+
+      if (errors.name) {
+        nameInput.setAttribute('aria-invalid', 'true');
+        if (errName) errName.textContent = errors.name;
+        firstInvalid = firstInvalid || nameInput;
+      }
+      if (errors.guests) {
+        guestsInput.setAttribute('aria-invalid', 'true');
+        if (errGuests) errGuests.textContent = errors.guests;
+        firstInvalid = firstInvalid || guestsInput;
+      }
+      if (errors.peopleRequired) {
+        peopleInput.setAttribute('aria-invalid', 'true');
+        if (errPeople) errPeople.textContent = errors.peopleRequired;
+        firstInvalid = firstInvalid || peopleInput;
+      }
+      if (errors.notes) {
+        notesInput.setAttribute('aria-invalid', 'true');
+        if (errNotes) errNotes.textContent = errors.notes;
+        firstInvalid = firstInvalid || notesInput;
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return null;
+      }
+
+      return fields;
+    };
+
+    // Apply ?event=<slug> or ?need=manpower from service detail pages / links
+    const params = new URLSearchParams(window.location.search);
+    const eventParam = params.get('event');
+    const needParam = params.get('need');
+    if (isServiceSlug(eventParam)) {
+      const found = EVENT_SERVICES.find((s) => s.slug === eventParam);
+      if (found) {
+        setNeedType('event');
+        eventTypeSelect.value = found.briefLabel;
+      }
+    } else if (needParam === 'manpower') {
+      setNeedType('manpower');
+    } else {
+      syncConditionalFields(getNeedType());
+    }
+
+    // Manpower CTA selects Manpower before scrolling to #enquiry
+    manpowerEnquireBtn?.addEventListener('click', () => {
+      setNeedType('manpower');
+      updateLivePreview();
+    });
+
+    form.addEventListener('change', (event) => {
+      const target = event.target as HTMLElement;
+      if (target instanceof HTMLInputElement && target.name === 'needType') {
+        syncConditionalFields(getNeedType());
+      }
+      updateLivePreview();
+    });
+
+    form.addEventListener('input', () => {
+      updateLivePreview();
+    });
+
+    updateLivePreview();
+
+    notesInput.addEventListener('input', () => {
+      if (notesCount) {
+        notesCount.textContent = `${notesInput.value.length} / 600`;
+      }
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (copyStatus) copyStatus.textContent = '';
+      const valid = validateAndFocus();
+      if (!valid) return;
+
+      const message = formatWhatsAppEnquiry(valid);
+      const url = buildWhatsAppUrl(message, recipient);
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      if (copyStatus) copyStatus.textContent = '';
+      if (copyFallback) copyFallback.hidden = true;
+      const valid = validateAndFocus();
+      if (!valid) return;
+
+      const message = formatWhatsAppEnquiry(valid);
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+          throw new Error('Clipboard unavailable');
+        }
+        await navigator.clipboard.writeText(message);
+        if (copyStatus) copyStatus.textContent = 'Enquiry copied to clipboard.';
+      } catch {
+        if (copyFallback && copyFallbackText) {
+          copyFallbackText.value = message;
+          copyFallback.hidden = false;
+          copyFallbackText.focus();
+          copyFallbackText.select();
+        }
+      }
+    });
+  }
+</script>
